@@ -1,0 +1,42 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        VITE_WS_URL: wss://discard.com.ua
+        VITE_TURN_URL: turn:discard.com.ua:3478
+        VITE_TURN_USERNAME: ${TURN_USERNAME}
+        VITE_TURN_CREDENTIAL: ${TURN_PASSWORD}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:5000:5000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  turn:
+    image: coturn/coturn:4.15.0-r0
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      DETECT_EXTERNAL_IP: "yes"
+      DETECT_RELAY_IP: "yes"
+    command:
+      - --no-cli
+      - --no-tls
+      - --no-dtls
+      - --fingerprint
+      - --lt-cred-mech
+      - --realm=discard.com.ua
+      - --user=${TURN_USERNAME}:${TURN_PASSWORD}
+      - --min-port=49160
+      - --max-port=49200
+      - --no-multicast-peers
+      - --stale-nonce=600
+      - --log-file=stdout

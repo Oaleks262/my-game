@@ -1,0 +1,5 @@
+node_modules
+client/build
+.git
+.pnpm-store
+npm-debug.log
